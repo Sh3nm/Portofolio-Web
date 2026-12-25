@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 
 const words = ["Hello", "Bonjour", "Ciao", "Olà", "やあ", "Hallå", "Guten tag", "হ্যালো"]
 
@@ -24,40 +24,33 @@ const slideUp = {
   },
 }
 
-interface PreloaderProps {
-  onComplete?: () => void
-}
-
-export default function Preloader({ onComplete }: PreloaderProps) {
- 
+export default function Preloader() {
+  const reduced = useReducedMotion()
   const [index, setIndex] = useState(0)
   const [dimension, setDimension] = useState({ width: 0, height: 0 })
-  const [isExiting, setIsExiting] = useState(false)
+  const isExiting = index === words.length
 
   useEffect(() => {
-    setDimension({ width: window.innerWidth, height: window.innerHeight })
+    function resize() {
+      setDimension({ width: window.innerWidth, height: window.innerHeight })
+    }
+    resize()
+    window.addEventListener("resize", resize)
+    return () => window.removeEventListener("resize", resize)
   }, [])
 
   useEffect(() => {
-    if (index === words.length - 1) {
-      // Start exit animation after showing the last word
-      setTimeout(() => {
-        setIsExiting(true)
-        // Call onComplete after exit animation
-        setTimeout(() => {
-          onComplete?.()
-        }, 1000)
-      }, 1000)
+    if (reduced) {
+      setIndex(words.length + 1)
       return
     }
+    if (index > words.length) return
+    const duration = index === 0 || index >= words.length - 1 ? 1000 : 150
+    const timeout = window.setTimeout(() => setIndex(index + 1), duration)
+    return () => window.clearTimeout(timeout)
+  }, [index, reduced])
 
-    setTimeout(
-      () => {
-        setIndex(index + 1)
-      },
-      index === 0 ? 1000 : 150,
-    )
-  }, [index, onComplete])
+  if (index > words.length) return null
 
   const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} Q${dimension.width / 2} ${dimension.height + 300} 0 ${dimension.height} L0 0`
   const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} Q${dimension.width / 2} ${dimension.height} 0 ${dimension.height} L0 0`
@@ -75,11 +68,12 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
 
   return (
-      <motion.div
+    <motion.div
+      aria-hidden="true"
       variants={slideUp}
       initial="initial"
       animate={isExiting ? "exit" : "initial"}
-      className="fixed inset-0 w-screen h-screen flex items-center justify-center bg-black z-[99999999999]"
+      className="preloader fixed inset-0 w-screen h-screen flex items-center justify-center bg-black z-[99999999999]"
     >
       {dimension.width > 0 && (
         <>
@@ -90,7 +84,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
             className="flex items-center text-white text-4xl md:text-5xl lg:text-6xl absolute z-10 font-medium"
           >
             <span className="block w-2.5 h-2.5 bg-white rounded-full mr-2.5"></span>
-            {words[index]}
+            {words[Math.min(index, words.length - 1)]}
           </motion.p>
           <svg className="absolute top-0 w-full h-[calc(100%+300px)]">
             <motion.path variants={curve} initial="initial" animate={isExiting ? "exit" : "initial"} fill="#070b13" />
@@ -98,6 +92,6 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         </>
       )}
     </motion.div>
-  );
-};
+  )
+}
 
