@@ -94,19 +94,6 @@ export default function ScrollStory() {
         scale: 1, yPercent: 0, ease: "none",
         scrollTrigger: { trigger: ".portrait", start: "top bottom", end: "center 42%", scrub: true },
       })
-      for (const route of document.querySelectorAll(".route")) {
-        const line = route.querySelector("path:last-child")
-        if (line) {
-          gsap.from(line, {
-            clipPath: "inset(0 0 100% 0)", ease: "none",
-            scrollTrigger: { trigger: route, start: "top 64%", end: "bottom 64%", scrub: true },
-          })
-        }
-        gsap.from(route.querySelector("span"), {
-          backgroundColor: "#cbd2dd", scale: .7,
-          scrollTrigger: { trigger: route, start: "top 68%", end: "top 64%", scrub: true },
-        })
-      }
       for (const group of document.querySelectorAll(".stack-group")) {
         gsap.from(group.querySelectorAll("li"), {
           y: 22, opacity: .25, stagger: .13,

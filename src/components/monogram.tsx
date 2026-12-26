@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { useReducedMotion } from "framer-motion"
 import { createMonogram } from "@/lib/monogram"
 
-export default function Monogram({ shape = "initial" }: { shape?: "initial" | "knot" | "stack" }) {
+export default function Monogram({ shape = "initial" }: { shape?: "initial" | "stack" }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduced = useReducedMotion()
 
@@ -45,8 +45,6 @@ export default function Monogram({ shape = "initial" }: { shape?: "initial" | "k
           blend,
         )
         if (intro > 0 && now >= start) request()
-      } else if (shape === "knot") {
-        draw(yaw + scroll * 6.28, pitch + .28, scroll * 2)
       } else {
         draw(yaw + scroll, .54 + pitch, scroll * 1.5 - .75, scroll * 9)
       }
