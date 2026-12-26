@@ -6,7 +6,6 @@
   --muted: #565c67;
   --line: #e4e6eb;
   --blue: #2854f9;
-  --nav-height: 70px;
   --gap: clamp(84px, 10vw, 152px);
 }
 
@@ -18,7 +17,7 @@ button { cursor: pointer; }
 a, button { transition: color .2s, background-color .2s, box-shadow .2s; }
 a:hover { color: var(--blue); }
 .wrap { width: min(86%, 1220px); margin-inline: auto; }
-.pill, .social, .text-link, .location, .hero-foot a, .elsewhere a, footer a, .brand, .menu-toggle {
+.pill, .social, .text-link, .location, .hero-foot a, .elsewhere a, footer a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -46,45 +45,121 @@ a:hover { color: var(--blue); }
 .pill.primary:hover { background: #153edb; box-shadow: 0 6px 15px #2854f932; }
 
 .navigation {
+  --glass: rgb(245 248 255 / 62%);
+  --face: linear-gradient(165deg, #ffffff40, #ffffff30 72%);
+  --link: #353a43;
+  --current: var(--ink);
+  --dot: var(--blue);
+  --lip: rgb(255 255 255 / 92%);
   position: fixed;
-  inset: 24px 0 auto;
+  inset: max(24px, env(safe-area-inset-top)) 0 auto;
   z-index: 20;
-  height: var(--nav-height);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 11px 0 26px;
+  width: min(496px, 95%);
+  margin-inline: auto;
   border-radius: 100px;
+  box-shadow: 0 14px 32px -9px #1a2a511f, 0 3px 9px #2434550a,
+    0 0 0 1px #2e3d5914;
 }
-.navigation, .navigation nav[data-open="true"] {
-  background: linear-gradient(115deg, #ffffffe0, #ffffff9e 64%, #ffffffcd);
-  -webkit-backdrop-filter: blur(21px) saturate(165%);
-  backdrop-filter: blur(21px) saturate(165%);
-  box-shadow: inset 0 2px 2px white, inset 0 -1px 3px #abb5ca38, 0 0 0 1px #1018280c, 0 8px 24px #192b530f, 0 2px 6px #192b5307;
-}
-.brand { font-size: 22px; font-weight: 650; letter-spacing: -.045em; }
-.navigation .brand, .navigation nav a { transition: none; }
-.navigation nav { display: flex; align-items: center; gap: clamp(22px, 3vw, 48px); }
-.navigation nav a {
-  position: relative;
-  line-height: 44px;
-  color: #50545c;
-  font-weight: 500;
-  font-size: 15px;
-  letter-spacing: -.02em;
-}
-.navigation nav a:is(:hover,[aria-current]) { color: var(--ink); }
-.navigation nav a[aria-current]::before {
+.navigation svg { position: absolute; }
+.navigation::before, .navigation::after {
   content: "";
   position: absolute;
-  left: -12px;
-  top: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
-  background: var(--blue);
-  border-radius: 50%;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
 }
-.menu-toggle { display: none; }
+/* The outer lens stays sharp. The blurred face and links sit above it. */
+.navigation::before {
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(170%) blur(2px);
+  backdrop-filter: saturate(170%) blur(2px);
+}
+@supports (backdrop-filter: url("#nav-glass")) {
+  .navigation::before { backdrop-filter: url("#nav-glass") saturate(170%) blur(1px); }
+}
+.navigation::after {
+  background: radial-gradient(108px 12px at var(--glint, 28%) 0, var(--lip), transparent);
+  box-shadow: inset 0 2px 1px var(--lip), inset 1px 0 2px #ffffffab,
+    inset -1px 0 2px #ffffff75, inset 0 -1px 1px #ffffffbf,
+    inset 0 -3px 5px #56698826, inset 0 0 1px 3px #ffffff38;
+}
+.navigation nav {
+  position: relative;
+  display: flex;
+  height: 66px;
+  padding-inline: clamp(12px, 4vw, 24px) clamp(3px, 1.5vw, 8px);
+  border-radius: inherit;
+}
+.navigation nav::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+  background: var(--face);
+}
+.navigation a {
+  display: grid;
+  place-items: center;
+  flex: 1 0 auto;
+  position: relative;
+  color: var(--link);
+  font-size: clamp(12px, 3.55vw, 15px);
+  font-weight: 500;
+  letter-spacing: -.02em;
+  border-radius: inherit;
+  outline-offset: -5px;
+}
+.navigation a:is(:hover, :focus-visible, [aria-current]) { color: var(--current); }
+.navigation a[aria-current] span::before {
+  content: "";
+  position: absolute;
+  width: .4em;
+  height: .4em;
+  top: calc(50% - .2em);
+  left: -.78em;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.navigation a span { position: relative; }
+.navigation a::before {
+  content: "";
+  position: absolute;
+  inset: 14% 1px;
+  border-radius: inherit;
+  background: #6b7c990f;
+  box-shadow: inset 0 1px 1px #ffffff99, inset 0 -1px 2px #1f2d4921, 0 2px 5px #122c530c;
+  opacity: 0;
+  transform: scale(.86);
+}
+@media (hover: hover) {
+  .navigation a:hover::before { opacity: 1; transform: scale(1); }
+}
+.navigation a:active::before { opacity: 1; transform: scale(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .navigation a::before { transition: opacity .16s, transform .35s cubic-bezier(.22,1.65,.5,1); }
+}
+.navigation.over-garden {
+  --glass: rgb(46 47 68 / 29%);
+  --face: linear-gradient(165deg, #ffffff26, transparent 60%);
+  --current: white;
+  --link: #f0f1f8;
+  --dot: #89b5ff;
+  --lip: rgb(255 255 255 / 50%);
+}
+@media (max-width: 930px) {
+  .navigation { top: max(16px, env(safe-area-inset-top)); }
+  .navigation nav { height: 56px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navigation::before { background: #fffffff5; }
+  .navigation.over-garden::before { background: #25283bf5; }
+}
+@media (forced-colors: active) {
+  .navigation { border: 1px solid CanvasText; }
+  .navigation a[aria-current] { text-decoration: underline; }
+}
 
 .hero-stage {
   min-height: max(650px, 100svh);
@@ -202,26 +277,6 @@ h1 span, h2 span { color: var(--blue); }
   text-shadow: 0 2px 16px #230d2040;
   visibility: hidden;
 }
-.navigation.over-garden {
-  color: white;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  text-shadow: 0 1px 8px #160f2080;
-}
-.over-garden .pill { background: #17121c33; box-shadow: inset 0 0 0 1px #ffffffa8; }
-.over-garden .pill:hover { background: #19131e99; }
-.over-garden .brand:hover { color: white; }
-.over-garden nav a[aria-current]::before { background: white; }
-@media (min-width: 931px) {
-  .over-garden nav a { color: #ffffffdb; }
-  .over-garden nav a:is(:hover,[aria-current]) { color: white; }
-}
-@media (max-width: 930px) {
-  .over-garden nav { text-shadow: none; }
-  .over-garden nav a[aria-current]::before { background: var(--blue); }
-}
 main > section:not(#hero) { padding-block: var(--gap); border-top: 1px solid var(--line); }
 h2 { font-size: clamp(50px, 5.2vw, 76px); line-height: 1.05; letter-spacing: -.056em; font-weight: 550; }
 h3 { font-weight: 550; line-height: 1.16; letter-spacing: -.041em; font-size: clamp(26px, 2.35vw, 36px); }
@@ -269,10 +324,6 @@ h3 { font-weight: 550; line-height: 1.16; letter-spacing: -.041em; font-size: cl
 footer { padding: 30px 0; border-top: 1px solid var(--line); }
 footer a { min-height: 44px; }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .navigation { background: #fffffffa; }
-}
-
 @media (max-width: 1100px) {
   .wrap { width: 90%; }
   .art { width: 105%; }
@@ -282,29 +333,7 @@ footer a { min-height: 44px; }
 }
 
 @media (max-width: 930px) {
-  :root { --nav-height: 60px; }
   html { scroll-padding-top: 76px; }
-  .navigation { top: 16px; padding: 0 8px 0 19px; }
-  .brand { font-size: 19px; margin-right: auto; gap: 6px; }
-  .brand svg { width: 27px; }
-  .navigation .pill { font-size: 14px; height: 42px; padding: 0 15px; gap: 5px; }
-  .menu-toggle { display: inline-flex; order: 1; width: 44px; height: 44px; margin-left: 5px; }
-  .navigation nav { display: none; }
-  .navigation nav[data-open="true"] {
-    max-height: calc(100svh - 100px);
-    overflow-y: auto;
-    display: grid;
-    gap: 2px;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 8px);
-    isolation: isolate;
-    border-radius: 24px;
-    padding: 14px 30px;
-    background: #ffffffc9;
-  }
-  .navigation nav a { font-size: 17px; }
   .hero-stage { min-height: max(650px,100svh); }
   h1 { font-size: 7.65vw; }
   .intro { font-size: 17px; max-width: 21em; }
@@ -341,7 +370,6 @@ footer a { min-height: 44px; }
 @media (max-width: 760px) {
   :root { --gap: 74px; }
   .wrap { width: 88%; }
-  .navigation { width: 92%; }
   #about, #experience, #tech-stack { display: flex; flex-direction: column; align-items: stretch; gap: 45px; }
   .portrait { width: min(100%, 380px); aspect-ratio: 1; }
   .bio { margin-top: 22px; }
@@ -369,8 +397,6 @@ footer a { min-height: 44px; }
 }
 
 @media (max-width: 370px) {
-  .brand { font-size: 17px; }
-  .navigation .pill { padding-inline: 11px; }
   .stack-group li { font-size: 14px; }
   .elsewhere { gap: 10px; }
   .actions { gap: 6px; }

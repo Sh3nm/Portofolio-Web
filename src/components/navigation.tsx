@@ -1,7 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { ArrowUpRight, Menu, X } from "lucide-react"
+import { useEffect, useState } from "react"
 
 const items = [
   ["hero", "Home"],
@@ -13,18 +12,6 @@ const items = [
 
 export default function Navigation() {
   const [active, setActive] = useState("hero")
-  const [open, setOpen] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-  const header = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    function outside(event: PointerEvent) {
-      if (!header.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener("pointerdown", outside)
-    return () => document.removeEventListener("pointerdown", outside)
-  }, [open])
 
   useEffect(() => {
     const sections = document.querySelectorAll("main > section")
@@ -46,33 +33,25 @@ export default function Navigation() {
   }, [])
 
   return (
-    <header ref={header} className="navigation wrap" onKeyDown={event => {
-      if (open && event.key === "Escape") {
-        setOpen(false)
-        button.current?.focus()
-      }
-    }} onBlur={event => {
-      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    <header className="navigation" onPointerMove={event => {
+      if (event.pointerType !== "mouse") return
+      const bar = event.currentTarget
+      bar.style.setProperty("--glint", event.clientX - bar.getBoundingClientRect().left + "px")
     }}>
-      <a href="#hero" className="brand" onClick={() => setOpen(false)}>
-        <svg viewBox="0 0 36 36" width="33" height="33" fill="currentColor" aria-hidden="true">
-          <path d="M34 3H15C9 3 6 6 4 11l-1 3c-1 3 1 6 5 6h15l-2 4H5l-4 8h19c6 0 9-3 11-8l1-3c1-3-1-6-5-6H12l2-4h16z" />
-        </svg>
-        Shenmue
-      </a>
-      <button ref={button} className="menu-toggle" aria-expanded={open} aria-controls="sections"
-        aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
-        {open ? <X /> : <Menu />}
-      </button>
-      <nav id="sections" aria-label="Main" data-open={open}>
+      <svg width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="nav-glass" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          {/* The red and green channels bend the backdrop along the rounded lip. */}
+          <feImage href="/nav-lens.png" preserveAspectRatio="none" result="lens" />
+          <feDisplacementMap in="SourceGraphic" in2="lens" scale="18" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <nav aria-label="Main">
         {items.map(([id, label]) => (
-          <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
-            onClick={() => setOpen(false)}>{label}</a>
+          <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+            <span>{label}</span>
+          </a>
         ))}
       </nav>
-      <a href="#contact" className="pill" onClick={() => setOpen(false)}>
-        Let’s talk <ArrowUpRight size={17} />
-      </a>
     </header>
   )
 }
